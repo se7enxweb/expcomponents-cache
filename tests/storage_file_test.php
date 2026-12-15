@@ -930,6 +930,12 @@ class ezcCacheStorageFileTest extends ezcTestCase
             'Lock file exists.'
         );
 
+        // The first storage still holds the handle of the lock file that the
+        // second one removed; on NFS the open file keeps a .nfs* entry in the
+        // directory until the handle is closed, so close it before cleaning up.
+        $storage = null;
+        $secondStorage = null;
+
         $this->removeTempDir();
     }
 
