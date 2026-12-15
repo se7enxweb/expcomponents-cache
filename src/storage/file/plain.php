@@ -109,7 +109,11 @@ class ezcCacheStorageFilePlain extends ezcCacheStorageFile
         $dataStr = @$this->fetchData(
             $this->properties['location'] . $this->properties['options']->metaDataFile
         );
-        $dataArr = unserialize( $dataStr, array( 'allowed_classes' => false ) );
+        // A missing or empty meta data file means no meta data; unserialize()
+        // warns on an empty string.
+        $dataArr = ( is_string( $dataStr ) && $dataStr !== '' )
+            ? unserialize( $dataStr, array( 'allowed_classes' => false ) )
+            : false;
 
 
         $result = null;

@@ -734,7 +734,10 @@ class ezcCacheStorageFileApcuArrayTest extends ezcCacheStorageTest
     private function readLock( $storage )
     {
         $property = new ReflectionProperty( 'ezcCacheStorageMemory', 'lock' );
-        $property->setAccessible( true );
+        if ( PHP_VERSION_ID < 80100 )
+        {
+            $property->setAccessible( true );
+        }
         return $property->getValue( $storage );
     }
 
@@ -759,7 +762,10 @@ class ezcCacheStorageFileApcuArrayTest extends ezcCacheStorageTest
         $this->assertSame( $data, $this->storage->restore( 'roundtrip' ) );
 
         $property = new ReflectionProperty( 'ezcCacheStorageMemory', 'backend' );
-        $property->setAccessible( true );
+        if ( PHP_VERSION_ID < 80100 )
+        {
+            $property->setAccessible( true );
+        }
         $this->assertInstanceOf( 'ezcCacheApcuBackend', $property->getValue( $this->storage ) );
     }
 

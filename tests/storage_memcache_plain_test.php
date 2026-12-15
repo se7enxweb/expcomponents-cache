@@ -898,7 +898,10 @@ class ezcCacheStorageMemcachePlainTest extends ezcCacheStorageTest
                 $property = $class->getProperty( $attribute );
                 if ( PHP_VERSION_ID < 80100 )
                 {
-                    $property->setAccessible( true );
+                    if ( PHP_VERSION_ID < 80100 )
+                    {
+                        $property->setAccessible( true );
+                    }
                 }
                 return $property->getValue( $object );
             }

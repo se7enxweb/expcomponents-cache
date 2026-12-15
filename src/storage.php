@@ -117,7 +117,7 @@ abstract class ezcCacheStorage
      */
     public function __construct( $location, $options = array() )
     {
-        $this->properties['location'] = ( substr( $location, -1 ) === '/' ) ? $location : $location . '/';
+        $this->properties['location'] = ( substr( (string) $location, -1 ) === '/' ) ? $location : $location . '/';
         $this->validateLocation();
         $this->properties['options'] = new ezcCacheStorageOptions( $options );
     }

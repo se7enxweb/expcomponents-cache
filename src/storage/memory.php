@@ -130,10 +130,11 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
         // Generate the Identifier
         $identifier = $this->generateIdentifier( $id, $attributes );
         $location = $this->properties['location'];
+        $idKey = self::registryKey( $id );
 
-        if ( isset( $this->registry[$location][$id][$identifier] ) )
+        if ( isset( $this->registry[$location][$idKey][$identifier] ) )
         {
-            unset( $this->registry[$location][$id][$identifier] );
+            unset( $this->registry[$location][$idKey][$identifier] );
         }
 
         // Prepare the data
@@ -173,29 +174,30 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
         // Generate the Identifier
         $identifier = $this->generateIdentifier( $id, $attributes );
         $location = $this->properties['location'];
+        $idKey = self::registryKey( $id );
 
         // Creates a registry object
-        if ( !isset( $this->registry[$location][$id][$identifier] ) )
+        if ( !isset( $this->registry[$location][$idKey][$identifier] ) )
         {
             if ( !isset( $this->registry[$location] ) )
             {
                 $this->registry[$location] = array();
             }
-            if ( !isset( $this->registry[$location][$id] ) )
+            if ( !isset( $this->registry[$location][$idKey] ) )
             {
-                $this->registry[$location][$id] = array();
+                $this->registry[$location][$idKey] = array();
             }
-            $this->registry[$location][$id][$identifier] = $this->fetchData( $identifier, true );
+            $this->registry[$location][$idKey][$identifier] = $this->fetchData( $identifier, true );
         }
 
         // Makes sure a cache exists
-        if ( $this->registry[$location][$id][$identifier] === false )
+        if ( $this->registry[$location][$idKey][$identifier] === false )
         {
             if ( $search === true
                  && count( $identifiers = $this->search( $id, $attributes ) ) === 1 )
             {
                 $identifier = $identifiers[0][2];
-                $this->registry[$location][$id][$identifier] = $this->fetchData( $identifier, true );
+                $this->registry[$location][$idKey][$identifier] = $this->fetchData( $identifier, true );
             }
             else
             {
@@ -206,14 +208,14 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
 
         // Make sure the data is not supposed to be expired
         if ( $this->properties['options']['ttl'] !== false 
-             && $this->calcLifetime( $identifier, $this->registry[$location][$id][$identifier] ) == 0 )
+             && $this->calcLifetime( $identifier, $this->registry[$location][$idKey][$identifier] ) == 0 )
         {
             $this->delete( $id, $attributes, false );
             return false;
         }
 
         // Return the data
-        $data = is_object( $this->registry[$location][$id][$identifier] ) ? $this->registry[$location][$id][$identifier]->data : false;
+        $data = is_object( $this->registry[$location][$idKey][$identifier] ) ? $this->registry[$location][$idKey][$identifier]->data : false;
         if ( $data !== false )
         {
             return $data;
@@ -270,9 +272,9 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
             $this->backend->delete( $cache[2] );
             $deletedIds[] = $cache[0];
             $this->unRegisterIdentifier( $cache[0], $cache[1], $cache[2], true );
-            if ( isset( $this->registry[$location][$cache[0]][$cache[2]] ) )
+            if ( isset( $this->registry[$location][self::registryKey( $cache[0] )][$cache[2]] ) )
             {
-                unset( $this->registry[$location][$cache[0]][$cache[2]] );
+                unset( $this->registry[$location][self::registryKey( $cache[0] )][$cache[2]] );
             }
         }
         $this->storeSearchRegistry();
@@ -530,20 +532,21 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
     {
         $identifier = ( $identifier !== null ) ? $identifier : $this->generateIdentifier( $id, $attributes );
         $location = $this->properties['location'];
+        $idKey = self::registryKey( $id );
 
         $this->fetchSearchRegistry();
 
         // Makes sure the identifier exists
-        if ( !isset( $this->searchRegistry[$location][$id][$identifier] ) )
+        if ( !isset( $this->searchRegistry[$location][$idKey][$identifier] ) )
         {
             // Makes sure the id exists
-            if ( !isset( $this->searchRegistry[$location][$id] )
-                 || !is_array( $this->searchRegistry[$location][$id] ) )
+            if ( !isset( $this->searchRegistry[$location][$idKey] )
+                 || !is_array( $this->searchRegistry[$location][$idKey] ) )
             {
-                $this->searchRegistry[$location][$id] = array();
+                $this->searchRegistry[$location][$idKey] = array();
             }
 
-            $this->searchRegistry[$location][$id][$identifier] = new ezcCacheStorageMemoryRegisterStruct( $id, $attributes, $identifier, $location );
+            $this->searchRegistry[$location][$idKey][$identifier] = new ezcCacheStorageMemoryRegisterStruct( $id, $attributes, $identifier, $location );
             $this->storeSearchRegistry();
         }
     }
@@ -560,6 +563,7 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
     {
         $identifier = ( $identifier !== null ) ? $identifier : $this->generateIdentifier( $id, $attributes );
         $location = $this->properties['location'];
+        $idKey = self::registryKey( $id );
 
         $this->fetchSearchRegistry( !$delayStore );
 
@@ -568,9 +572,9 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
             $this->searchRegistry = array();
         }
 
-        if ( isset( $this->searchRegistry[$location][$id][$identifier] ) )
+        if ( isset( $this->searchRegistry[$location][$idKey][$identifier] ) )
         {
-            unset( $this->searchRegistry[$location][$id][$identifier], $this->registry[$location][$id][$identifier] );
+            unset( $this->searchRegistry[$location][$idKey][$identifier], $this->registry[$location][$idKey][$identifier] );
             if ( $delayStore === false )
             {
                 $this->storeSearchRegistry();
@@ -661,6 +665,7 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
 
         // Grabs the $location
         $location = $this->properties['location'];
+        $idKey = self::registryKey( $id );
 
         // Finds all in case of empty $id and $attributes
         if ( $id === null
@@ -684,10 +689,10 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
 
         $itemArr = array();
         // Makes sure we've seen this ID before
-        if ( isset( $this->searchRegistry[$location][$id] )
-             && is_array( $this->searchRegistry[$location][$id] ) )
+        if ( isset( $this->searchRegistry[$location][$idKey] )
+             && is_array( $this->searchRegistry[$location][$idKey] ) )
         {
-            foreach ( $this->searchRegistry[$location][$id] as $identifier => $dataArr )
+            foreach ( $this->searchRegistry[$location][$idKey] as $identifier => $dataArr )
             {
                 if ( $this->fetchData( $identifier ) !== false )
                 {
@@ -718,6 +723,21 @@ abstract class ezcCacheStorageMemory extends ezcCacheStorage implements ezcCache
             }
         }
         return $itemArr;
+    }
+
+    /**
+     * Returns the registry array key for the cache ID $id.
+     *
+     * A null ID (no ID given) is stored under the empty string, the key PHP
+     * has always used for a null offset; using null itself as an offset is
+     * deprecated as of PHP 8.5.
+     *
+     * @param mixed $id
+     * @return mixed
+     */
+    private static function registryKey( $id )
+    {
+        return ( $id === null ) ? '' : $id;
     }
 }
 ?>

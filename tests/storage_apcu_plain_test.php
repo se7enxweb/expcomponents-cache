@@ -723,7 +723,10 @@ class ezcCacheStorageApcuPlainTest extends ezcCacheStorageTest
     private function readLock( $storage )
     {
         $property = new ReflectionProperty( 'ezcCacheStorageMemory', 'lock' );
-        $property->setAccessible( true );
+        if ( PHP_VERSION_ID < 80100 )
+        {
+            $property->setAccessible( true );
+        }
         return $property->getValue( $storage );
     }
 
