@@ -26,6 +26,7 @@
  */
 
 require_once 'test_classes.php';
+require_once 'test_services.php';
 
 /**;
  * Test suite for ezcStorageFile class.
@@ -446,6 +447,7 @@ class ezcCacheStorageFileTest extends ezcTestCase
 
     public function testCreateCacheFailUnreadable()
     {
+        ezcCacheTestServices::skipAsRoot();
         $temp = $this->createTempDir( __CLASS__ );
         $location = $temp . DIRECTORY_SEPARATOR . 'subpath';
         mkdir( $location );
@@ -466,6 +468,7 @@ class ezcCacheStorageFileTest extends ezcTestCase
 
     public function testCreateCacheFailUnwritable()
     {
+        ezcCacheTestServices::skipAsRoot();
         $temp = $this->createTempDir( __CLASS__ );
         $location = $temp . DIRECTORY_SEPARATOR . 'subpath';
         mkdir( $location );
@@ -796,6 +799,7 @@ class ezcCacheStorageFileTest extends ezcTestCase
 
     public function testResetFailureTopFile()
     {
+        ezcCacheTestServices::skipAsRoot();
         $temp = $this->createTempDir( __CLASS__ );
         $storage = new ezcCacheStorageFilePlain( $temp, array( 'ttl' => 30 ) );
 

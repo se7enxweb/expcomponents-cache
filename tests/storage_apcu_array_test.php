@@ -29,6 +29,7 @@
  * Require parent test class.
  */
 require_once 'storage_test.php';
+require_once 'test_services.php';
 require_once 'wrappers/apcu_array_wrapper.php';
 
 /**
@@ -70,14 +71,7 @@ class ezcCacheStorageFileApcuArrayTest extends ezcCacheStorageTest
 
     protected function setUp() : void
     {
-        if ( !extension_loaded( 'apcu' ) )
-        {
-            $this->markTestSkipped( "PHP must have the apcu extension." );
-        }
-        if ( !apcu_enabled() )
-        {
-            $this->markTestSkipped( "APCu is loaded but disabled: run PHP with -d apc.enable_cli=1." );
-        }
+        ezcCacheTestServices::requireApcu();
 
         // Class name == <inheriting class> - "Test"
         $storageClass = ( $this->storageClass = substr( get_class( $this ), 0, strlen( get_class(  $this ) ) - 4 ) );

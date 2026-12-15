@@ -25,6 +25,8 @@
  * @license http://www.apache.org/licenses/LICENSE-2.0 Apache License, Version 2.0
  */
 
+require_once 'test_services.php';
+
 /**
  * Test suite for ezcCacheApcuBackend class.
  *
@@ -54,14 +56,7 @@ class ezcCacheApcuBackendTest extends ezcTestCase
      */
     protected function requireApcu()
     {
-        if ( !extension_loaded( 'apcu' ) )
-        {
-            $this->markTestSkipped( "PHP must have the apcu extension." );
-        }
-        if ( !apcu_enabled() )
-        {
-            $this->markTestSkipped( "APCu is loaded but disabled: run PHP with -d apc.enable_cli=1." );
-        }
+        ezcCacheTestServices::requireApcu();
     }
 
     public function testRefusedWithoutExtension()

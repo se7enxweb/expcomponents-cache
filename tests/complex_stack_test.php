@@ -29,6 +29,7 @@
  * Configurator class.
  */
 require_once 'stack_test_configurator.php';
+require_once 'test_services.php';
 
 /**
  * Complex "real live" tests for ezcCacheStack.
@@ -55,7 +56,8 @@ class ezcCacheComplexCacheTest extends ezcTestCase
             }
             else if ( ezcBaseFeatures::hasExtensionSupport( 'memcache' ) )
             {
-                $memoryStorage = new ezcCacheStorageMemcachePlain( 'foo' );
+                ezcCacheTestServices::requireMemcache();
+                $memoryStorage = new ezcCacheStorageMemcachePlain( 'foo', array( 'host' => ezcCacheTestServices::memcacheHost(), 'port' => ezcCacheTestServices::memcachePort() ) );
             }
             else
             {

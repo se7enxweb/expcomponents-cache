@@ -25,6 +25,8 @@
  * @license http://www.apache.org/licenses/LICENSE-2.0 Apache License, Version 2.0
  */
 
+require_once 'test_services.php';
+
 /**
  * Test suite for ezcCacheStorageMemcachePlain class.
  *
@@ -42,24 +44,9 @@ class ezcCacheMemcacheBackendTest extends ezcTestCase
 
     protected function setUp() : void
     {
-        if ( !ezcBaseFeatures::hasExtensionSupport( 'memcache' ) )
-        {
-            $this->markTestSkipped( 'PHP must have Memcache support.' );
-        }
+        ezcCacheTestServices::requireMemcache();
 
-        if ( !ezcBaseFeatures::hasExtensionSupport( 'zlib' ) )
-        {
-            $this->markTestSkipped( 'PHP must be compiled with --with-zlib.' );
-        }
-
-        $testMemcache = new Memcache();
-        if ( $testMemcache->connect( 'localhost', 11211 ) === false )
-        {
-            $this->markTestSkipped( 'No Memcache server running on port 11211 found.' );
-        }
-        $testMemcache->close();
-
-        $this->memcacheBackend = new ezcCacheMemcacheBackend();
+        $this->memcacheBackend = new ezcCacheMemcacheBackend( ezcCacheTestServices::memcacheOptions() );
     }
 
     protected function tearDown() : void

@@ -30,6 +30,7 @@
  */
 require_once 'storage_test.php';
 require_once 'wrappers/memcache_wrapper.php';
+require_once 'test_services.php';
 
 /**
  * Test suite for ezcCacheStorageMemcachePlain class.
@@ -48,25 +49,11 @@ class ezcCacheStorageMemcachePlainTest extends ezcCacheStorageTest
 
     protected function setUp() : void
     {
-        if ( !ezcBaseFeatures::hasExtensionSupport( 'memcache' ) )
-        {
-            $this->markTestSkipped( 'PHP must have Memcache support.' );
-        }
-
-        if ( !ezcBaseFeatures::hasExtensionSupport( 'zlib' ) )
-        {
-            $this->markTestSkipped( 'PHP must be compiled with --with-zlib.' );
-        }
-
-        $testMemcache = new Memcache();
-        if ( @$testMemcache->connect( 'localhost', 11211 ) === false )
-        {
-            $this->markTestSkipped( 'No Memcache server running on port 11211 found.' );
-        }
+        ezcCacheTestServices::requireMemcache();
 
         // Class name == <inheriting class> - "Test"
         $storageClass = ( $this->storageClass = substr( get_class( $this ), 0, strlen( get_class(  $this ) ) - 4 ) );
-        $this->storage = new $storageClass( $this->createTempDir( 'ezcCacheTest' ), array( 'host' => 'localhost', 'port' => 11211, 'ttl' => 10 ) );
+        $this->storage = new $storageClass( $this->createTempDir( 'ezcCacheTest' ), ezcCacheTestServices::memcacheOptions() );
         $this->testData = array(
                     1 => "Test 1 2 3 4 5 6 7 8\\\\",
                     2 => 'La la la 02064 lololo',
@@ -84,7 +71,7 @@ class ezcCacheStorageMemcachePlainTest extends ezcCacheStorageTest
     // Override test from parent class
     public function testStoreRestoreOutdatedWithoutAttributes()
     {
-        $options = array( 'host' => 'localhost', 'port' => 11211, 'ttl' => 10 );
+        $options = ezcCacheTestServices::memcacheOptions();
         $storage = new ezcCacheStorageMemcacheWrapper( $this->getTempDir(), $options );
         $storage->reset();
 
@@ -109,7 +96,7 @@ class ezcCacheStorageMemcachePlainTest extends ezcCacheStorageTest
     // Override test from parent class
     public function testStoreRestoreOutdatedWithAttributes()
     {
-        $options = array( 'host' => 'localhost', 'port' => 11211, 'ttl' => 10 );
+        $options = ezcCacheTestServices::memcacheOptions();
         $storage = new ezcCacheStorageMemcacheWrapper( $this->getTempDir(), $options );
         $storage->reset();
 
@@ -204,7 +191,7 @@ class ezcCacheStorageMemcachePlainTest extends ezcCacheStorageTest
 
     public function testBackendPersistentConnectionThenDestruct()
     {
-        $storage = new ezcCacheMemcacheBackend( array( 'host' => 'localhost', 'port' => 11211, 'ttl' => 10, 'persistent' => true ) );;
+        $storage = new ezcCacheMemcacheBackend( ezcCacheTestServices::memcacheOptions( array( 'persistent' => true ) ) );
         $storage->__destruct();
     }
 
@@ -243,7 +230,7 @@ class ezcCacheStorageMemcachePlainTest extends ezcCacheStorageTest
 
     public function testCacheManagerLocationEmpty()
     {
-        $options = array( 'host' => 'localhost', 'port' => 11211, 'ttl' => 10 );
+        $options = ezcCacheTestServices::memcacheOptions();
         ezcCacheManager::createCache( 'cache', null, 'ezcCacheStorageMemcachePlain', $options );
         $storage = ezcCacheManager::getCache( 'cache' );
         $storage->reset();
@@ -363,12 +350,16 @@ class ezcCacheStorageMemcachePlainTest extends ezcCacheStorageTest
 
     public function testCtorWithoutOptions()
     {
+        if ( ezcCacheTestServices::memcacheHost() !== 'localhost' || ezcCacheTestServices::memcachePort() !== 11211 )
+        {
+            $this->markTestSkipped( 'The default options connect to localhost:11211, not to the configured test server.' );
+        }
         $storage = new ezcCacheStorageMemcachePlain();
     }
 
     public function testCacheBackendSingleConnection()
     {
-        $options = array( 'host' => 'localhost', 'port' => 11211, 'ttl' => 10 );
+        $options = ezcCacheTestServices::memcacheOptions();
 
         ezcCacheManager::createCache( 'cache-a', null, 'ezcCacheStorageMemcachePlain', $options );
         ezcCacheManager::createCache( 'cache-b', null, 'ezcCacheStorageMemcachePlain', $options );
