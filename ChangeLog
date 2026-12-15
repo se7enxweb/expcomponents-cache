@@ -13,6 +13,9 @@
   (testCreateCacheFailUnreadable, testCreateCacheFailUnwritable,
   testResetFailureTopFile) skip with a clear message when the suite runs as
   root.
+- Fixed: testLockTimeout closes the lock file handle its first storage still
+  holds before removing the temporary directory, so the test no longer
+  fails with "Device or resource busy" on NFS.
 
 
 1.6.6 - Tuesday 15 December 2026
