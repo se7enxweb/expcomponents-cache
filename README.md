@@ -42,21 +42,42 @@ The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6.
 
 ## PHP 8.6 compatibility
 
-Release 1.6.6 is tested on PHP 8.6.
+Release 1.6.7 is tested on PHP 8.6.
 
 ### Why it runs on PHP 8.6
 
 The test suite (462 tests) ran on PHP 8.6 and on PHP 8.5 with error reporting at `-1`
-and every deprecation, notice and warning turned into a test error. The Memcache tests
-were skipped on both versions (no memcached server), and the APCu tests ran on PHP 8.5
-only, because the test host had no APCu build for PHP 8.6. Every file in `src/` and `tests/`
+and every deprecation, notice and warning turned into a test error. On that host the
+Memcache tests were skipped (no memcached server); CI runs them, and the APCu tests, on
+every PHP version including 8.6 (see "What CI covers" below). Every file in `src/` and `tests/`
 passes `php -l` on PHP 7.4, 8.0 and 8.6. The repository has no static analysis
 configuration, so none was run.
 
-On both versions all tests pass except three file permission tests
+On both versions all tests pass. Three file permission tests
 (`testCreateCacheFailUnreadable`, `testCreateCacheFailUnwritable`,
-`testResetFailureTopFile`). They expect a write or read to be refused and cannot fail
-when the suite runs as root; they fail the same way on PHP 8.5 and earlier releases.
+`testResetFailureTopFile`) expect a read or write to be refused, which root is never
+refused; since 1.6.7 they skip with "Running as root: file permissions are not enforced
+for root." when the suite runs as root, and run as before for any other user.
+
+### What CI covers
+
+Every PHP version in the matrix (7.4 to 8.6) runs the whole suite with a memcached
+server and APCu (`apc.enable_cli=1`). A separate job, "Memcached and APCu", runs the
+Memcache, APCu and stack tests on PHP 8.0 and 8.6 with `CACHE_TEST_MEMCACHE_HOST`,
+`CACHE_TEST_MEMCACHE_PORT` and `CACHE_TEST_REQUIRE_APCU=1` set: there a missing
+`memcache` or `apcu` extension or an unreachable server fails the job instead of
+skipping the tests. The storages use the `memcache` extension (class `Memcache`), not
+`memcached`.
+
+To run the same tests locally against your own server:
+
+```bash
+CACHE_TEST_MEMCACHE_HOST=127.0.0.1 CACHE_TEST_MEMCACHE_PORT=11211 CACHE_TEST_REQUIRE_APCU=1 \
+  php -d apc.enable_cli=1 vendor/bin/phpunit
+```
+
+Without these variables the tests use localhost:11211 and skip when the server or the
+extension is missing.
 
 ### What changed
 
@@ -81,9 +102,9 @@ methods.
 
 ### Where problems could still come up
 
-- The APCu and Memcache storages are only tested where the `apcu` and `memcache`
-  extensions (and a memcached server) are available; the tests are skipped otherwise.
-  Extension releases for PHP 8.6 may behave differently from earlier ones.
+- The APCu and Memcache storages are tested in CI with the `apcu` and `memcache`
+  releases that setup-php installs; other extension builds, other memcached versions and
+  memcached setups with several servers are not tested.
 - The APC storages call the `apc_*()` functions, which no PHP 8 build provides.
 - File storages depend on the file system: permissions, `NAME_MAX`, and `rename()`
   semantics differ between platforms and are only tested on Linux.

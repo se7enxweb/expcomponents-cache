@@ -1,3 +1,20 @@
+1.6.7 - Tuesday 15 December 2026
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Added: A CI job "Memcached and APCu" runs the Memcache, APCu and stack
+  tests on PHP 8.0 and 8.6 against a memcached service container with APCu
+  enabled, and fails instead of skipping when the server or an extension is
+  missing.
+- Added: The tests read the memcached server from CACHE_TEST_MEMCACHE_HOST
+  and CACHE_TEST_MEMCACHE_PORT (default localhost:11211). With the host set,
+  or with CACHE_TEST_REQUIRE_APCU=1 for APCu, a missing service fails the
+  tests; without them the tests skip as before.
+- Fixed: The three file permission tests that cannot fail as root
+  (testCreateCacheFailUnreadable, testCreateCacheFailUnwritable,
+  testResetFailureTopFile) skip with a clear message when the suite runs as
+  root.
+
+
 1.6.6 - Tuesday 15 December 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
